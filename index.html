@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SESI Leitura</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2335;
+    --border: rgba(255,255,255,0.08);
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #22c97a;
+    --red: #f25f5c;
+    --amber: #f5a623;
+    --text: #e8eaf2;
+    --muted: #7b82a0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .tab-btn {
+    padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 500; background: transparent; color: var(--muted);
+    transition: all .15s;
+  }
+  .tab-btn.active { background: var(--surface2); color: var(--text); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  #logout-btn {
+    display: none; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+    transition: all .15s;
+  }
+  #logout-btn:hover { color: var(--text); border-color: var(--text); }
+  #user-badge {
+    display: none; font-size: 13px; color: var(--muted);
+    background: var(--surface2); padding: 6px 12px; border-radius: 8px;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 40px 28px; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 700; margin-bottom: 20px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 11px;
+  }
+
+  /* ── LOGIN ── */
+  .login-wrap {
+    min-height: calc(100vh - 61px);
+    display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+  }
+  .login-box {
+    width: 100%; max-width: 400px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 36px;
+  }
+  .login-box h1 {
+    font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800;
+    margin-bottom: 6px; letter-spacing: -0.5px;
+  }
+  .login-box p { color: var(--muted); margin-bottom: 32px; font-size: 14px; }
+
+  /* ── FORM ── */
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; letter-spacing: .04em; }
+  input, select {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .15s; font-family: inherit; margin-bottom: 16px;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 22px; border-radius: 10px; border: none; cursor: pointer;
+    font-weight: 600; font-size: 14px; transition: all .15s; font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3d7ef0; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { opacity: .85; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-full { width: 100%; }
+
+  /* ── METRICS ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .metric-value { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+  .metric-value.blue { color: var(--accent); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.purple { color: var(--accent2); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .progress-track { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .8s cubic-bezier(.22,1,.36,1);
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 12px 12px; text-align: left; }
+  td { padding: 12px; border-top: 1px solid var(--border); font-size: 14px; }
+  tr:hover td { background: var(--surface2); }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  .badge-blue { background: rgba(79,142,247,.15); color: var(--accent); }
+  .badge-green { background: rgba(34,201,122,.15); color: var(--green); }
+  .badge-amber { background: rgba(245,166,35,.15); color: var(--amber); }
+
+  /* ── RANKING ── */
+  .ranking-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .ranking-item:last-child { border-bottom: none; }
+  .rank-pos {
+    font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800;
+    width: 32px; text-align: center; color: var(--muted);
+  }
+  .rank-pos.gold { color: #f5c842; }
+  .rank-pos.silver { color: #aab0c4; }
+  .rank-pos.bronze { color: #d4895a; }
+  .rank-name { flex: 1; font-weight: 500; }
+  .rank-mins { font-family: 'Sora', sans-serif; font-weight: 700; color: var(--accent); }
+  .rank-bar-wrap { flex: 2; }
+  .rank-bar { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .rank-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s ease; }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 12px 16px; border-radius: 10px; font-size: 13px;
+    margin-bottom: 16px; display: none;
+  }
+  .alert.error { background: rgba(242,95,92,.12); border: 1px solid rgba(242,95,92,.3); color: #f28e8c; }
+  .alert.success { background: rgba(34,201,122,.12); border: 1px solid rgba(34,201,122,.3); color: #22c97a; }
+  .alert.show { display: block; }
+
+  /* ── TOGGLE ── */
+  .mode-toggle { display: flex; gap: 6px; margin-bottom: 24px; }
+  .mode-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+  .mode-btn.active { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+
+  /* ── DELETE BTN ── */
+  .del-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all .15s; }
+  .del-btn:hover { background: rgba(242,95,92,.15); color: var(--red); }
+
+  /* ── LOADER ── */
+  .loader { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── EMPTY ── */
+  .empty { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .page-header p { color: var(--muted); font-size: 14px; }
+
+  /* ── STUDENT DASHBOARD ── */
+  .thermo-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px;
+  }
+  .thermo-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
+  .thermo-number { font-family: 'Sora', sans-serif; font-size: 48px; font-weight: 800; letter-spacing: -2px; color: var(--green); margin-bottom: 4px; }
+  .thermo-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .turma-tag {
+    display: inline-block; margin-top: -8px; margin-bottom: 16px;
+    font-size: 12px; color: var(--muted); background: var(--surface2);
+    padding: 5px 12px; border-radius: 99px;
+  }
+  .turma-tag b { color: var(--text); }
+  .turma-tag button {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font-size: 12px; margin-left: 6px; font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    nav { padding: 12px 16px; }
+    .page { padding: 24px 16px; }
+    .login-box { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">SESI <span>Leitura</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('student')">📚 Aluno</button>
+    <button class="tab-btn" onclick="showTab('admin')">⚙️ Admin</button>
+  </div>
+  <div class="nav-right">
+    <span id="user-badge"></span>
+    <button id="logout-btn" onclick="logout()">Sair</button>
+  </div>
+</nav>
+
+<!-- ══════════ STUDENT TAB ══════════ -->
+<div id="page-student" class="page active">
+
+  <!-- LOGIN ALUNO -->
+  <div id="student-login" class="login-wrap">
+    <div class="login-box">
+      <h1>Olá, leitor! 📚</h1>
+      <p>Entre com seu RM e escolha sua turma para registrar sua leitura de hoje.</p>
+      <div id="student-alert" class="alert error"></div>
+      <label>Número de RM / Matrícula</label>
+      <input type="text" id="student-rm" placeholder="Ex: 123456" onkeydown="if(event.key==='Enter')studentLogin()">
+      <label>Turma</label>
+      <select id="student-turma">
+        <option value="">Carregando turmas...</option>
+      </select>
+      <button class="btn btn-primary btn-full" onclick="studentLogin()" id="student-login-btn">Entrar</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD ALUNO -->
+  <div id="student-dashboard" style="display:none">
+    <div class="page-header">
+      <h2>Minha Leitura</h2>
+      <p id="student-welcome">Bom dia!</p>
+    </div>
+
+    <div class="turma-tag" id="student-turma-tag" style="display:none">
+      Turma: <b id="student-turma-nome">—</b>
+      <button onclick="trocarTurma()">trocar</button>
+    </div>
+
+    <!-- Termômetro -->
+    <div class="thermo-card">
+      <div class="thermo-title">📊 Termômetro da Escola</div>
+      <div class="thermo-number" id="thermo-value">—</div>
+      <div class="thermo-sub">minutos lidos por toda a escola</div>
+      <div class="progress-label">
+        <span>Progresso para a meta</span>
+        <span id="thermo-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="thermo-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <!-- Registrar leitura -->
+      <div class="card">
+        <div class="card-title">✍️ Registrar leitura de hoje</div>
+        <div id="reading-alert" class="alert error"></div>
+        <label>Minutos lidos hoje (máx. 16)</label>
+        <input type="number" id="reading-mins" min="1" max="16" placeholder="Ex: 10" onkeydown="if(event.key==='Enter')registrarLeitura()">
+        <button class="btn btn-primary btn-full" onclick="registrarLeitura()" id="reading-btn">Registrar</button>
+      </div>
+
+      <!-- Ranking -->
+      <div class="card">
+        <div class="card-title">🏆 Ranking de turmas</div>
+        <div id="student-ranking">
+          <div class="loader"><span class="spinner"></span>Carregando...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN TAB ══════════ -->
+<div id="page-admin" class="page">
+
+  <!-- LOGIN ADMIN -->
+  <div id="admin-login" class="login-wrap">
+    <div class="login-box">
+      <h1>Painel Admin ⚙️</h1>
+      <p>Acesso restrito à equipe escolar.</p>
+      <div id="admin-alert" class="alert error"></div>
+      <label>E-mail</label>
+      <input type="email" id="admin-email" placeholder="admin@escola.com" onkeydown="if(event.key==='Enter')adminLogin()">
+      <label>Senha</label>
+      <input type="password" id="admin-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="btn btn-primary btn-full" onclick="adminLogin()" id="admin-login-btn">Entrar</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD ADMIN -->
+  <div id="admin-dashboard" style="display:none">
+    <div class="page-header">
+      <h2>Painel Escolar</h2>
+      <p>Acompanhe o desempenho de leitura da escola.</p>
+    </div>
+
+    <!-- Métricas -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">📖 Total de minutos</div>
+        <div class="metric-value blue" id="m-minutos">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">👥 Alunos ativos</div>
+        <div class="metric-value green" id="m-alunos">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">🏫 Turmas</div>
+        <div class="metric-value purple" id="m-turmas">—</div>
+      </div>
+    </div>
+
+    <!-- Meta global -->
+    <div class="card">
+      <div class="card-title">🎯 Meta global da escola</div>
+      <div class="progress-wrap" style="margin-bottom:0">
+        <div class="progress-label">
+          <span id="meta-label">0 / 1.000.000 minutos</span>
+          <span id="meta-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="meta-bar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cadastro de turmas -->
+    <div class="card">
+      <div class="card-title">🏫 Cadastrar turma</div>
+      <div id="turma-cadastro-alert" class="alert error"></div>
+      <div style="display:flex; gap:10px; align-items:flex-end;">
+        <div style="flex:1">
+          <label>Nome da turma</label>
+          <input type="text" id="nova-turma-nome" placeholder="Ex: 6º Ano A" style="margin-bottom:0" onkeydown="if(event.key==='Enter')cadastrarTurma()">
+        </div>
+        <button class="btn btn-primary" onclick="cadastrarTurma()" id="cadastrar-turma-btn" style="margin-bottom:0">Adicionar</button>
+      </div>
+      <div id="lista-turmas-admin" style="margin-top:18px"></div>
+    </div>
+
+    <!-- Modo: Turmas / Logs -->
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="showAdminMode('turmas')" id="btn-turmas">Relatório por turma</button>
+      <button class="mode-btn" onclick="showAdminMode('logs')" id="btn-logs">Últimos registros</button>
+    </div>
+
+    <!-- TURMAS -->
+    <div id="admin-turmas" class="card">
+      <div class="card-title">🏫 Desempenho por turma</div>
+      <div id="turmas-content">
+        <div class="loader"><span class="spinner"></span>Carregando...</div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="admin-logs" class="card" style="display:none">
+      <div class="card-title">📋 Últimos 50 registros</div>
+      <div id="logs-content">
+        <div class="loader"><span class="spinner"></span>Carregando...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://livraria-back.vercel.app/api'
+let studentToken = localStorage.getItem('student_token')
+let adminToken = localStorage.getItem('admin_token')
+let studentNome = localStorage.getItem('student_nome')
+let adminNome = localStorage.getItem('admin_nome')
+let studentTurmaId = localStorage.getItem('student_turma_id')
+let studentTurmaNome = localStorage.getItem('student_turma_nome')
+
+// ── UTILS ──
+function showAlert(id, msg, type='error') {
+  const el = document.getElementById(id)
+  el.textContent = msg
+  el.className = `alert ${type} show`
+  setTimeout(() => el.classList.remove('show'), 4000)
+}
+
+function setLoading(btnId, loading, text='Entrar') {
+  const btn = document.getElementById(btnId)
+  btn.disabled = loading
+  btn.innerHTML = loading ? '<span class="spinner"></span>Aguarde...' : text
+}
+
+function fmt(n) { return Number(n).toLocaleString('pt-BR') }
+
+// ── TABS ──
+function showTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+  document.getElementById('page-' + tab).classList.add('active')
+  event.currentTarget.classList.add('active')
+
+  if (tab === 'student') initStudent()
+  if (tab === 'admin') initAdmin()
+}
+
+// ── TURMAS (select de login) ──
+async function loadTurmasSelect() {
+  const sel = document.getElementById('student-turma')
+  try {
+    const r = await fetch(`${API}/turmas`)
+    const data = await r.json()
+    if (!data || !data.length) {
+      sel.innerHTML = '<option value="">Nenhuma turma cadastrada</option>'
+      return
+    }
+    sel.innerHTML = '<option value="">Selecione sua turma</option>' +
+      data.map(t => `<option value="${t.id}">${t.nome}</option>`).join('')
+  } catch (e) {
+    sel.innerHTML = '<option value="">Erro ao carregar turmas</option>'
+  }
+}
+
+function trocarTurma() {
+  localStorage.removeItem('student_turma_id')
+  localStorage.removeItem('student_turma_nome')
+  studentTurmaId = null
+  studentTurmaNome = null
+  document.getElementById('student-turma-tag').style.display = 'none'
+  loadTurmasSelect()
+  document.getElementById('student-login').style.display = 'flex'
+  document.getElementById('student-dashboard').style.display = 'none'
+}
+
+// ── STUDENT ──
+function initStudent() {
+  if (studentToken) {
+    document.getElementById('student-login').style.display = 'none'
+    document.getElementById('student-dashboard').style.display = 'block'
+    document.getElementById('user-badge').textContent = studentNome || 'Aluno'
+    document.getElementById('user-badge').style.display = 'inline'
+    document.getElementById('logout-btn').style.display = 'inline'
+    document.getElementById('student-welcome').textContent = `Bem-vindo(a), ${studentNome}!`
+
+    const tag = document.getElementById('student-turma-tag')
+    if (studentTurmaNome) {
+      document.getElementById('student-turma-nome').textContent = studentTurmaNome
+      tag.style.display = 'inline-block'
+    } else {
+      tag.style.display = 'none'
+    }
+
+    loadStudentData()
+  } else {
+    document.getElementById('student-login').style.display = 'flex'
+    document.getElementById('student-dashboard').style.display = 'none'
+    document.getElementById('user-badge').style.display = 'none'
+    document.getElementById('logout-btn').style.display = 'none'
+    loadTurmasSelect()
+  }
+}
+
+async function studentLogin() {
+  const rm = document.getElementById('student-rm').value.trim()
+  const turmaSel = document.getElementById('student-turma')
+  const turmaId = turmaSel.value
+  const turmaNome = turmaSel.options[turmaSel.selectedIndex]?.textContent || ''
+
+  if (!rm) return showAlert('student-alert', 'Informe o RM.')
+  if (!turmaId) return showAlert('student-alert', 'Selecione sua turma.')
+
+  setLoading('student-login-btn', true)
+  try {
+    const r = await fetch(`${API}/students/auth/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ rm, turma_id: turmaId })
+    })
+    const d = await r.json()
+    if (!r.ok) return showAlert('student-alert', d.error || 'Erro ao entrar.')
+
+    studentToken = d.token
+    studentNome = d.aluno.nome
+    studentTurmaId = turmaId
+    studentTurmaNome = turmaNome
+
+    localStorage.setItem('student_token', studentToken)
+    localStorage.setItem('student_nome', studentNome)
+    localStorage.setItem('student_turma_id', studentTurmaId)
+    localStorage.setItem('student_turma_nome', studentTurmaNome)
+
+    initStudent()
+  } catch(e) {
+    showAlert('student-alert', 'Não foi possível conectar ao servidor.')
+  } finally {
+    setLoading('student-login-btn', false)
+  }
+}
+
+async function loadStudentData() {
+  try {
+    const r = await fetch(`${API}/readings/dashboard`, {
+      headers: { Authorization: 'Bearer ' + studentToken }
+    })
+    const d = await r.json()
+    if (!r.ok) { logout(); return }
+    const mins = d.termometro_geral || 0
+    const meta = d.meta_escola || 1000000
+    const pct = Math.min(100, (mins / meta) * 100).toFixed(1)
+    document.getElementById('thermo-value').textContent = fmt(mins)
+    document.getElementById('thermo-bar').style.width = pct + '%'
+    document.getElementById('thermo-pct').textContent = pct + '%'
+  } catch(e) {}
+  loadStudentRanking()
+}
+
+async function loadStudentRanking() {
+  const el = document.getElementById('student-ranking')
+  try {
+    const r = await fetch(`${API}/rankings/turmas`)
+    const data = await r.json()
+    if (!data.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>Sem dados ainda.</p></div>'; return }
+    const max = data[0].total_minutos || 1
+    el.innerHTML = data.slice(0,6).map((t, i) => {
+      const pos = ['gold','silver','bronze'][i] || ''
+      const pct = Math.round((t.total_minutos / max) * 100)
+      return `<div class="ranking-item">
+        <div class="rank-pos ${pos}">${i+1}</div>
+        <div class="rank-name">${t.nome_turma || t.nome}</div>
+        <div class="rank-bar-wrap">
+          <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="rank-mins">${fmt(t.total_minutos)}<span style="font-size:11px;color:var(--muted);font-weight:400"> min</span></div>
+      </div>`
+    }).join('')
+  } catch(e) {
+    el.innerHTML = '<div class="empty"><p>Erro ao carregar ranking.</p></div>'
+  }
+}
+
+async function registrarLeitura() {
+  const mins = parseInt(document.getElementById('reading-mins').value)
+  const turmaId = localStorage.getItem('student_turma_id')
+
+  if (!mins || mins < 1 || mins > 16) return showAlert('reading-alert', 'Informe entre 1 e 16 minutos.')
+  if (!turmaId) return showAlert('reading-alert', 'Nenhuma turma selecionada. Saia e entre novamente escolhendo a turma.')
+
+  setLoading('reading-btn', true, 'Registrar')
+  try {
+    const r = await fetch(`${API}/readings/registrar`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + studentToken },
+      body: JSON.stringify({ minutos: mins, turma_id: turmaId })
+    })
+    const d = await r.json()
+    if (!r.ok) return showAlert('reading-alert', d.error)
+    showAlert('reading-alert', d.message || 'Leitura registrada! 🎉', 'success')
+    document.getElementById('reading-mins').value = ''
+    loadStudentData()
+  } catch(e) {
+    showAlert('reading-alert', 'Erro ao registrar.')
+  } finally {
+    setLoading('reading-btn', false, 'Registrar')
+  }
+}
+
+// ── ADMIN ──
+function initAdmin() {
+  if (adminToken) {
+    document.getElementById('admin-login').style.display = 'none'
+    document.getElementById('admin-dashboard').style.display = 'block'
+    document.getElementById('user-badge').textContent = adminNome || 'Admin'
+    document.getElementById('user-badge').style.display = 'inline'
+    document.getElementById('logout-btn').style.display = 'inline'
+    loadAdminData()
+  } else {
+    document.getElementById('admin-login').style.display = 'flex'
+    document.getElementById('admin-dashboard').style.display = 'none'
+    document.getElementById('user-badge').style.display = 'none'
+    document.getElementById('logout-btn').style.display = 'none'
+  }
+}
+
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value.trim()
+  const senha = document.getElementById('admin-senha').value
+  if (!email || !senha) return showAlert('admin-alert', 'Preencha e-mail e senha.')
+  setLoading('admin-login-btn', true)
+  try {
+    const r = await fetch(`${API}/admin/auth/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, senha })
+    })
+    const d = await r.json()
+    if (!r.ok) return showAlert('admin-alert', d.error || 'Credenciais inválidas.')
+    adminToken = d.token
+    adminNome = d.admin?.nome || 'Admin'
+    localStorage.setItem('admin_token', adminToken)
+    localStorage.setItem('admin_nome', adminNome)
+    initAdmin()
+  } catch(e) {
+    showAlert('admin-alert', 'Não foi possível conectar ao servidor.')
+  } finally {
+    setLoading('admin-login-btn', false)
+  }
+}
+
+async function loadAdminData() {
+  try {
+    const r = await fetch(`${API}/admin/metricas`, {
+      headers: { Authorization: 'Bearer ' + adminToken }
+    })
+    const d = await r.json()
+    if (!r.ok) { logout(); return }
+    document.getElementById('m-minutos').textContent = fmt(d.total_minutos)
+    document.getElementById('m-alunos').textContent = fmt(d.total_alunos)
+    document.getElementById('m-turmas').textContent = d.total_turmas
+    const pct = Math.min(100, (d.total_minutos / d.meta_global) * 100).toFixed(1)
+    document.getElementById('meta-bar').style.width = pct + '%'
+    document.getElementById('meta-pct').textContent = pct + '%'
+    document.getElementById('meta-label').textContent = `${fmt(d.total_minutos)} / ${fmt(d.meta_global)} minutos`
+  } catch(e) {}
+  loadTurmas()
+  listarTurmasAdmin()
+}
+
+async function loadTurmas() {
+  const el = document.getElementById('turmas-content')
+  try {
+    const r = await fetch(`${API}/admin/relatorio-turmas`, {
+      headers: { Authorization: 'Bearer ' + adminToken }
+    })
+    const data = await r.json()
+    if (!data.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🏫</div><p>Nenhuma turma encontrada.</p></div>'; return }
+    const max = data[0].total_minutos || 1
+    el.innerHTML = `<table>
+      <thead><tr><th>#</th><th>Turma</th><th>Alunos</th><th>Minutos</th><th>Progresso</th></tr></thead>
+      <tbody>
+      ${data.map((t,i) => {
+        const pct = Math.round((t.total_minutos / max) * 100)
+        const badge = i === 0 ? 'badge-amber' : i === 1 ? 'badge-blue' : 'badge-green'
+        return `<tr>
+          <td><span class="badge ${badge}">${i+1}º</span></td>
+          <td style="font-weight:500">${t.nome}</td>
+          <td style="color:var(--muted)">${t.total_alunos}</td>
+          <td style="font-weight:600;color:var(--accent)">${fmt(t.total_minutos)}</td>
+          <td style="min-width:120px">
+            <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div>
+          </td>
+        </tr>`
+      }).join('')}
+      </tbody>
+    </table>`
+  } catch(e) {
+    el.innerHTML = '<div class="empty"><p>Erro ao carregar turmas.</p></div>'
+  }
+}
+
+async function loadLogs() {
+  const el = document.getElementById('logs-content')
+  try {
+    const r = await fetch(`${API}/admin/logs`, {
+      headers: { Authorization: 'Bearer ' + adminToken }
+    })
+    const data = await r.json()
+    if (!data.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>Nenhum registro encontrado.</p></div>'; return }
+    el.innerHTML = `<table>
+      <thead><tr><th>Aluno</th><th>Turma</th><th>Minutos</th><th>Data</th><th></th></tr></thead>
+      <tbody>
+      ${data.map(l => `<tr>
+        <td style="font-weight:500">${l.alunos?.nome || '—'}</td>
+        <td style="color:var(--muted)">${l.turmas?.nome || l.alunos?.turmas?.nome || '—'}</td>
+        <td><span class="badge badge-blue">${l.minutos} min</span></td>
+        <td style="color:var(--muted)">${l.data_registro || '—'}</td>
+        <td><button class="del-btn" onclick="deletarLog('${l.id}', this)" title="Remover">🗑</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>`
+  } catch(e) {
+    el.innerHTML = '<div class="empty"><p>Erro ao carregar logs.</p></div>'
+  }
+}
+
+async function deletarLog(id, btn) {
+  if (!confirm('Remover este registro?')) return
+  btn.disabled = true; btn.textContent = '⏳'
+  try {
+    const r = await fetch(`${API}/admin/logs/${id}`, {
+      method: 'DELETE', headers: { Authorization: 'Bearer ' + adminToken }
+    })
+    if (r.ok) {
+      btn.closest('tr').remove()
+      loadAdminData()
+    } else {
+      btn.disabled = false; btn.textContent = '🗑'
+    }
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '🗑'
+  }
+}
+
+async function cadastrarTurma() {
+  const nome = document.getElementById('nova-turma-nome').value.trim()
+  if (!nome) return showAlert('turma-cadastro-alert', 'Informe o nome da turma.')
+  setLoading('cadastrar-turma-btn', true, 'Adicionar')
+  try {
+    const r = await fetch(`${API}/turmas`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + adminToken },
+      body: JSON.stringify({ nome })
+    })
+    const d = await r.json()
+    if (!r.ok) return showAlert('turma-cadastro-alert', d.error || 'Erro ao cadastrar turma.')
+    document.getElementById('nova-turma-nome').value = ''
+    showAlert('turma-cadastro-alert', 'Turma cadastrada! 🎉', 'success')
+    listarTurmasAdmin()
+  } catch (e) {
+    showAlert('turma-cadastro-alert', 'Erro ao conectar com o servidor.')
+  } finally {
+    setLoading('cadastrar-turma-btn', false, 'Adicionar')
+  }
+}
+
+async function listarTurmasAdmin() {
+  const el = document.getElementById('lista-turmas-admin')
+  try {
+    const r = await fetch(`${API}/turmas`)
+    const data = await r.json()
+    if (!data.length) { el.innerHTML = '<div class="empty" style="padding:20px"><p>Nenhuma turma cadastrada ainda.</p></div>'; return }
+    el.innerHTML = data.map(t => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border)">
+        <span>${t.nome}</span>
+        <button class="del-btn" onclick="deletarTurma('${t.id}', this)" title="Remover">🗑</button>
+      </div>
+    `).join('')
+  } catch (e) {
+    el.innerHTML = '<div class="empty" style="padding:20px"><p>Erro ao carregar turmas.</p></div>'
+  }
+}
+
+async function deletarTurma(id, btn) {
+  if (!confirm('Remover esta turma? Isso pode afetar alunos e registros vinculados a ela.')) return
+  btn.disabled = true; btn.textContent = '⏳'
+  try {
+    const r = await fetch(`${API}/turmas/${id}`, {
+      method: 'DELETE', headers: { Authorization: 'Bearer ' + adminToken }
+    })
+    if (r.ok) {
+      btn.closest('div').remove()
+    } else {
+      const d = await r.json()
+      alert(d.error || 'Não foi possível remover a turma.')
+      btn.disabled = false; btn.textContent = '🗑'
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '🗑'
+  }
+}
+
+function showAdminMode(mode) {
+  document.getElementById('admin-turmas').style.display = mode === 'turmas' ? 'block' : 'none'
+  document.getElementById('admin-logs').style.display = mode === 'logs' ? 'block' : 'none'
+  document.getElementById('btn-turmas').classList.toggle('active', mode === 'turmas')
+  document.getElementById('btn-logs').classList.toggle('active', mode === 'logs')
+  if (mode === 'logs') loadLogs()
+}
+
+// ── LOGOUT ──
+function logout() {
+  localStorage.removeItem('student_token'); localStorage.removeItem('student_nome')
+  localStorage.removeItem('student_turma_id'); localStorage.removeItem('student_turma_nome')
+  localStorage.removeItem('admin_token'); localStorage.removeItem('admin_nome')
+  studentToken = adminToken = null
+  studentTurmaId = studentTurmaNome = null
+  initStudent(); initAdmin()
+}
+
+// Init
+initStudent()
+</script>
+</body>
+</html>
